@@ -1,12 +1,17 @@
 const std = @import("std");
 
-pub fn part1(input: []const u8) !u64 {
+fn inputToFrequencyTable(input: []const u8) ![1000]u64 {
     var freq: [1000]u64 = @splat(0);
     var line_it = std.mem.tokenizeAny(u8, input, "\r\n");
     while (line_it.next()) |line| {
         const id = try std.fmt.parseInt(usize, line, 10);
         freq[id] += 1;
     }
+    return freq;
+}
+
+pub fn part1(input: []const u8) !u64 {
+    const freq = try inputToFrequencyTable(input);
 
     var largest: [3]usize = @splat(0);
     var largest_id: [3]u64 = @splat(0);
@@ -33,12 +38,7 @@ pub fn part1(input: []const u8) !u64 {
 }
 
 pub fn part2(input: []const u8) !u64 {
-    var freq: [1000]u64 = @splat(0);
-    var line_it = std.mem.tokenizeAny(u8, input, "\r\n");
-    while (line_it.next()) |line| {
-        const id = try std.fmt.parseInt(usize, line, 10);
-        freq[id] += 1;
-    }
+    const freq = try inputToFrequencyTable(input);
 
     var smallest: [3]?usize = @splat(null);
     var smallest_id: [3]u64 = @splat(0);
