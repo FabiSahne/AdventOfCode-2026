@@ -1,5 +1,32 @@
 const std = @import("std");
 
+const Entry = struct { freq: usize, id: u64 };
+
+fn topKIdProduct(
+    comptime k: usize,
+    freq: []const u64,
+    comptime better: fn (void, usize, usize) bool,
+) u64 {
+    var top: [k]?Entry = @splat(null);
+
+    for (freq, 0..) |f, i| {
+        if (f == 0)
+            continue;
+
+        const pos = for (top, 0..) |slot, p| {
+            if (slot == null or better({}, f, slot.?.freq)) break p;
+        } else continue;
+
+        var j: usize = k - 1;
+        while (j > pos) : (j -= 1) top[j] = top[j - 1];
+        top[pos] = .{ .freq = f, .id = i };
+    }
+
+    var product: u64 = 1;
+    for (top) |t| product *= if (t) |x| x.id else 0;
+    return product;
+}
+
 fn inputToFrequencyTable(input: []const u8) ![1000]u64 {
     var freq: [1000]u64 = @splat(0);
     var line_it = std.mem.tokenizeAny(u8, input, "\r\n");
@@ -12,59 +39,12 @@ fn inputToFrequencyTable(input: []const u8) ![1000]u64 {
 
 pub fn part1(input: []const u8) !u64 {
     const freq = try inputToFrequencyTable(input);
-
-    var largest: [3]usize = @splat(0);
-    var largest_id: [3]u64 = @splat(0);
-    for (freq, 0..) |f, i| {
-        if (f > largest[0]) {
-            largest[2] = largest[1];
-            largest_id[2] = largest_id[1];
-            largest[1] = largest[0];
-            largest_id[1] = largest_id[0];
-            largest[0] = f;
-            largest_id[0] = i;
-        } else if (f > largest[1]) {
-            largest[2] = largest[1];
-            largest_id[2] = largest_id[1];
-            largest[1] = f;
-            largest_id[1] = i;
-        } else if (f > largest[2]) {
-            largest[2] = f;
-            largest_id[2] = i;
-        }
-    }
-
-    return largest_id[0] * largest_id[1] * largest_id[2];
+    return topKIdProduct(3, &freq, std.sort.desc(usize));
 }
 
 pub fn part2(input: []const u8) !u64 {
     const freq = try inputToFrequencyTable(input);
-
-    var smallest: [3]?usize = @splat(null);
-    var smallest_id: [3]u64 = @splat(0);
-    for (freq, 0..) |f, i| {
-        if (f == 0)
-            continue;
-
-        if (smallest[0] == null or f < smallest[0].?) {
-            smallest[2] = smallest[1];
-            smallest_id[2] = smallest_id[1];
-            smallest[1] = smallest[0];
-            smallest_id[1] = smallest_id[0];
-            smallest[0] = f;
-            smallest_id[0] = i;
-        } else if (smallest[1] == null or f < smallest[1].?) {
-            smallest[2] = smallest[1];
-            smallest_id[2] = smallest_id[1];
-            smallest[1] = f;
-            smallest_id[1] = i;
-        } else if (smallest[2] == null or f < smallest[2].?) {
-            smallest[2] = f;
-            smallest_id[2] = i;
-        }
-    }
-
-    return smallest_id[0] * smallest_id[1] * smallest_id[2];
+    return topKIdProduct(3, &freq, std.sort.asc(usize));
 }
 
 const example =
