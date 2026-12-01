@@ -14,7 +14,8 @@ fn topKIdProduct(
             continue;
 
         const pos = for (top, 0..) |slot, p| {
-            if (slot == null or better({}, f, slot.?.freq)) break p;
+            if (slot == null or better({}, f, slot.?.freq))
+                break p;
         } else continue;
 
         var j: usize = k - 1;
