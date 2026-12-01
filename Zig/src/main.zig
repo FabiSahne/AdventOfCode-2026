@@ -128,6 +128,7 @@ fn countDigits(x: u64) u32 {
 
 test formatDuration {
     var buf: [32]u8 = undefined;
+    // zig fmt: off
     const cases = .{
         .{ 0, "0ns" },               .{ 812, "812ns" },
         .{ 1_000, "1.00μs" },        .{ 58_234, "58.2μs" },
@@ -135,5 +136,6 @@ test formatDuration {
         .{ 123_456_789, "123ms" },   .{ 4_560_000_000, "4.56s" },
         .{ 12_345_000_000, "12.3s" },
     };
+    // zig fmt: on
     inline for (cases) |c| try std.testing.expectEqualStrings(c[1], formatDuration(&buf, c[0]));
 }
