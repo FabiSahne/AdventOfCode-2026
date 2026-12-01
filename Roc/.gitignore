@@ -1,0 +1,5 @@
+.zig-cache/
+zig-out/
+
+/src/day[0-1][0-9]
+/src/*.exe
