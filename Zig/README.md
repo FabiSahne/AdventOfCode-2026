@@ -50,4 +50,4 @@ Result: 1234
 - Contents of `../input/` are git-ignored, since AoC asks people not to publish their inputs.
 
 [^1]: Zig 0.17
-[^2]: Measurements are currently not all run on a single machine or averaged across multiple runs and are meant only for illustration.
+[^2]: Measurements are currently not all run on a single machine or averaged across multiple runs and are meant only for illustration purposes.
