@@ -68,7 +68,7 @@ pub fn build(b: *std.Build) void {
     b.dependOnDirectoryMetadata(b.path("src"));
     b.dependOnDirectoryMetadata(b.path("../input"));
 
-    const run = b.addSystemCommand(&.{ roc, b.fmt("--opt={t}", .{opt}) });
+    const run = b.addSystemCommand(&.{ roc, "--no-color", b.fmt("--opt={t}", .{opt}) });
     run.addFileArg(b.path(src_path));
     run.addFileArg(b.path(input_path));
     run.stdio = .inherit;
