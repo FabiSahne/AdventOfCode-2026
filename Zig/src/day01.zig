@@ -1,12 +1,12 @@
 const std = @import("std");
 
-const Entry = struct { freq: usize, id: u64 };
+const Entry = struct { freq: usize, id: usize };
 
 fn topKIdProduct(
     comptime k: usize,
-    freq: []const u64,
+    freq: []const usize,
     comptime better: fn (void, usize, usize) bool,
-) u64 {
+) usize {
     var top: [k]?Entry = @splat(null);
 
     for (freq, 0..) |f, i| {
@@ -22,13 +22,13 @@ fn topKIdProduct(
         top[pos] = .{ .freq = f, .id = i };
     }
 
-    var product: u64 = 1;
+    var product: usize = 1;
     for (top) |t| product *= if (t) |x| x.id else 0;
     return product;
 }
 
-fn inputToFrequencyTable(input: []const u8) ![1000]u64 {
-    var freq: [1000]u64 = @splat(0);
+fn inputToFrequencyTable(input: []const u8) ![1000]usize {
+    var freq: [1000]usize = @splat(0);
     var line_it = std.mem.tokenizeAny(u8, input, "\r\n");
     while (line_it.next()) |line| {
         const id = try std.fmt.parseInt(usize, line, 10);
@@ -37,12 +37,12 @@ fn inputToFrequencyTable(input: []const u8) ![1000]u64 {
     return freq;
 }
 
-pub fn part1(input: []const u8) !u64 {
+pub fn part1(input: []const u8) !usize {
     const freq = try inputToFrequencyTable(input);
     return topKIdProduct(3, &freq, std.sort.desc(usize));
 }
 
-pub fn part2(input: []const u8) !u64 {
+pub fn part2(input: []const u8) !usize {
     const freq = try inputToFrequencyTable(input);
     return topKIdProduct(3, &freq, std.sort.asc(usize));
 }
