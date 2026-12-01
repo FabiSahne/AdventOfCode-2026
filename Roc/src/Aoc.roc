@@ -45,6 +45,7 @@ Aoc :: [].{
 	## `solve` takes the input and returns a `Try`. The `Ok` value can be anything
 	## with a `to_str` method (every number type, and `Str`). An `Err` is printed
 	## with `Str.inspect`. Only the `solve` call is timed.
+	part!: U64, _, _ => Try({}, _)
 	part! = |n, solve, input| {
 		Stdout.line!("\n=== Part ${n.to_str()} ===")?
 
