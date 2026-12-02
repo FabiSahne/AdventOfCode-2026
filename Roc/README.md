@@ -9,7 +9,7 @@ See [Zig](../Zig/README.md) for the daily Workflow. As I use Zig as my build sys
 | Day | Part 1 | Part 2 |
 |----:|:-------|:-------|
 | 01  | 222μs  | 208μs  |
-| 02  |        |        |
+| 02  | 7.00μs | 47.8μs |
 | 03  |        |        |
 | 04  |        |        |
 | 05  |        |        |
