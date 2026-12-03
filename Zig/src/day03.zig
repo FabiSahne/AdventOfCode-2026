@@ -85,7 +85,7 @@ pub fn part1(gpa: Allocator, input: []const u8) !u64 {
     return total;
 }
 
-pub fn part2(gpa: std.mem.Allocator, input: []const u8) !u64 {
+pub fn part2(gpa: Allocator, input: []const u8) !u64 {
     const grid = try Grid.init(gpa, input);
     var total: u64 = 0;
 
