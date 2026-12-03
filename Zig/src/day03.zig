@@ -7,6 +7,7 @@ const Grid = struct {
 
     fn init(gpa: Allocator, input: []const u8) !Grid {
         var grid_list: std.ArrayList([]const u8) = .empty;
+        errdefer grid_list.deinit(gpa);
 
         var line_it = std.mem.tokenizeAny(u8, input, "\r\n");
         while (line_it.next()) |line| {
@@ -24,7 +25,7 @@ const Grid = struct {
         return self.grid[0].len;
     }
 
-    fn count_grid_aligned_squares_with_top_left_at(self: Grid, x: usize, y: usize) u64 {
+    fn countGridAlignedSquaresWithTopLeftAt(self: Grid, x: usize, y: usize) u64 {
         if (y >= self.height() or x >= self.width() or self.grid[y][x] == '.')
             return 0;
 
@@ -38,7 +39,7 @@ const Grid = struct {
         return count;
     }
 
-    fn count_rotated_squares_with_top_at(self: Grid, x: usize, y: usize) u64 {
+    fn countRotatedSquaredWithTopAt(self: Grid, x: usize, y: usize) u64 {
         if (y >= self.height() or x >= self.width() or self.grid[y][x] == '.')
             return 0;
 
@@ -47,7 +48,7 @@ const Grid = struct {
         while (y + delta_y < self.height()) : (delta_y += 1) {
             var delta_x: usize = 1;
             while (x + delta_x < self.width()) : (delta_x += 1) {
-                if (self.fits_rotated_square(x, y, delta_x, delta_y) and self.grid[y + delta_y][x + delta_x] == '#' and self.grid[y + delta_y + delta_x][x + delta_x - delta_y] == '#' and self.grid[y + delta_x][x - delta_y] == '#')
+                if (self.fitsRotatedSquare(x, y, delta_x, delta_y) and self.grid[y + delta_y][x + delta_x] == '#' and self.grid[y + delta_y + delta_x][x + delta_x - delta_y] == '#' and self.grid[y + delta_x][x - delta_y] == '#')
                     count += 1;
             }
         }
@@ -56,7 +57,7 @@ const Grid = struct {
     }
 
     /// Checks if a square fits in the grid, based on the top corner and its delta to the right corner
-    fn fits_rotated_square(self: Grid, top_x: usize, top_y: usize, delta_x: usize, delta_y: usize) bool {
+    fn fitsRotatedSquare(self: Grid, top_x: usize, top_y: usize, delta_x: usize, delta_y: usize) bool {
         // zig fmt: off
         // could definitely be simplified, but I wanted to be explicit.
         return top_x < self.width() // top corner
@@ -77,7 +78,7 @@ pub fn part1(gpa: Allocator, input: []const u8) !u64 {
 
     for (0..grid.height()) |y| {
         for (0..grid.width()) |x| {
-            total += grid.count_grid_aligned_squares_with_top_left_at(x, y);
+            total += grid.countGridAlignedSquaresWithTopLeftAt(x, y);
         }
     }
 
@@ -90,7 +91,7 @@ pub fn part2(gpa: std.mem.Allocator, input: []const u8) !u64 {
 
     for (0..grid.height()) |y| {
         for (0..grid.width()) |x| {
-            total += grid.count_grid_aligned_squares_with_top_left_at(x, y) + grid.count_rotated_squares_with_top_at(x, y);
+            total += grid.countGridAlignedSquaresWithTopLeftAt(x, y) + grid.countRotatedSquaredWithTopAt(x, y);
         }
     }
 

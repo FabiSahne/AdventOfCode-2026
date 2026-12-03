@@ -1,4 +1,5 @@
 const std = @import("std");
+const zlinter = @import("zlinter");
 
 /// Copied to src/dayNN.zig the first time you run a day that doesn't exist yet.
 const day_template =
@@ -51,18 +52,21 @@ pub fn build(b: *std.Build) void {
 
     const run_step = b.step("run", "Run the solution for -Dday=N (default step)");
     const test_step = b.step("test", "Run the tests in the file for -Dday=N");
+    const lint_step = b.step("lint", "Lint source code for -Dday=N");
     b.default_step = run_step;
 
     const day = b.option(u8, "day", "Advent of Code day (1-25)") orelse {
         const fail = b.addFail("missing day: use `zig build -Dday=N`");
         run_step.dependOn(&fail.step);
         test_step.dependOn(&fail.step);
+        lint_step.dependOn(&fail.step);
         return;
     };
     if (day < 1 or day > 25) {
         const fail = b.addFail("-Dday must be between 1 and 25");
         run_step.dependOn(&fail.step);
         test_step.dependOn(&fail.step);
+        lint_step.dependOn(&fail.step);
         return;
     }
 
@@ -109,6 +113,15 @@ pub fn build(b: *std.Build) void {
         }),
     });
     test_step.dependOn(&b.addRunArtifact(tests).step);
+
+    lint_step.dependOn(step: {
+        var builder = zlinter.builder(b, .{});
+        builder.addPaths(.{ .include_files = &.{b.path(src_path)} });
+        inline for (@typeInfo(zlinter.BuiltinLintRule).@"enum".field_values) |val| {
+            builder.addRule(.{ .builtin = @fromBackingInt(@intCast(val)) }, .{});
+        }
+        break :step builder.build();
+    });
 }
 
 /// Creates `sub_path` (relative to the project root) with `contents` if it doesn't exist yet.
