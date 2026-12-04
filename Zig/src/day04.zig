@@ -1,30 +1,5 @@
 const std = @import("std");
 
-fn countNeededInstructions(input: []const u8, buf: []u8) u64 {
-    outer: for (1..input.len + 1) |l| {
-        const repeat = buf[0..l];
-        @memset(repeat, '?');
-
-        var chunk_it = std.mem.window(u8, input, l, l);
-        while (chunk_it.next()) |chunk| {
-            char: for (chunk, repeat[0..chunk.len]) |c, *r| {
-                if (c == '?') continue :char;
-
-                if (c != r.*) {
-                    if (r.* == '?') {
-                        r.* = c;
-                    } else {
-                        continue :outer;
-                    }
-                }
-            }
-        }
-        return l;
-    }
-
-    unreachable; // worst case returns input.len
-}
-
 pub fn part1(input: []const u8) u64 {
     var total: u64 = 0;
     var buf: [10]u8 = undefined;
@@ -49,6 +24,33 @@ pub fn part2(gpa: std.mem.Allocator, input: []const u8) !u64 {
     defer gpa.free(buf);
 
     return countNeededInstructions(input_single_line, buf);
+}
+
+fn countNeededInstructions(input: []const u8, buf: []u8) u64 {
+    for (1..input.len + 1) |len| {
+        if (fits(input, len, buf)) return len;
+    }
+    unreachable; // worst case returns input.len
+}
+
+fn unify(slot: u8, c: u8) error{Conflict}!u8 {
+    if (c == '?') return slot;
+    if (slot == '?') return c;
+    if (slot == c) return slot;
+    return error.Conflict;
+}
+
+fn fits(input: []const u8, len: usize, buf: []u8) bool {
+    const repeat = buf[0..len];
+    @memset(repeat, '?');
+
+    var chunk_it = std.mem.window(u8, input, len, len);
+    while (chunk_it.next()) |chunk| {
+        for (chunk, repeat[0..chunk.len]) |c, *r| {
+            r.* = unify(r.*, c) catch return false;
+        }
+    }
+    return true;
 }
 
 test "part 1 example" {

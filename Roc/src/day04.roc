@@ -15,7 +15,7 @@ part1: Str -> Try(U64, _)
 part1 = |input| {
     Ok(TokenIterator.tokenize_any(input, "\r\n")
         .iter()
-        .map(|line| count_needed_instructions(line.to_utf8()).catch(|_| 0, |n| n))
+        .map(|line| count_needed_instructions(line.to_utf8()))
         .sum())
 }
 
@@ -25,38 +25,39 @@ part2 = |input| {
         .iter()
         .fold([], |sl, line| sl.concat(line.to_utf8()))
 
-    Ok(count_needed_instructions(single_line)?)
+    Ok(count_needed_instructions(single_line))
 }
 
-count_needed_instructions: List(U8) -> Try(U64, _)
+count_needed_instructions: List(U8) -> U64
 count_needed_instructions = |input| {
-    for l in 1..=input.len() {
-        var $repeat = List.repeat('?', l)
-        var $valid = True
-
-        for chunk in input.chunks_of(l) {
-            for i in 0..<chunk.len() {
-                c = chunk.get(i)?
-                r = $repeat.get(i)?
-                match (c, r) {
-                    ('?', _) => {}
-                    (_, '?') => { $repeat = $repeat.set(i, c)? }
-                    _ if c == r => {}
-                    _ => {
-                        $valid = False
-                        break
-                    }
-                }
-            }
-            if (!$valid) {
-                break
-            }
-        }
-        if ($valid) {
-            return Ok(l)
+    for len in 1..=input.len() {
+        match fits(input, len) {
+            Ok(_) => return len,
+            Err(_) => {}
         }
     }
     crash "Unreachable"
+}
+
+unify: U8, U8 -> Try(U8, [Conflict])
+unify = |slot, c| {
+    match (slot, c) {
+        (_, '?') => Ok(slot)
+        ('?', _) => Ok(c)
+        _ if slot == c => Ok(slot)
+        _ => Err(Conflict)
+    }
+}
+
+fits: List(U8), U64 -> Try({}, [Conflict, OutOfBounds])
+fits = |input, len| {
+    var $repeat = List.repeat('?', len)
+    for chunk in input.chunks_of(len) {
+        for i in 0..<chunk.len() {
+            $repeat = $repeat.set(i, unify($repeat.get(i)?, chunk.get(i)?)?)?
+        }
+    }
+    Ok({})
 }
 
 example1 =
