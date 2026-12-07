@@ -133,11 +133,25 @@ pub fn part1(gpa: std.mem.Allocator, input: []const u8) !u64 {
 pub fn part2(gpa: std.mem.Allocator, input: []const u8) !u64 {
     const buttons = try parse_buttons(gpa, input);
 
-    var set: HashSet = .empty;
-    try dfs2(gpa, buttons, .{}, &set);
+    var seen: [10000]bool = @splat(false);
+    var stack: [10000]u16 = undefined;
+    var len: usize = 1;
+    stack[0] = 0;
+    seen[0] = true;
 
     var sum: u64 = 0;
-    for (set.keys()) |num| sum += num;
+    while (len > 0) {
+        len -= 1;
+        const n: MikeNum = .{ .num = stack[len] };
+        sum += n.num;
+        for (buttons) |button| {
+            const next = (try n.when_pressed(button)).num;
+            if (seen[next]) continue;
+            seen[next] = true;
+            stack[len] = @intCast(next);
+            len += 1;
+        }
+    }
 
     return sum;
 }
