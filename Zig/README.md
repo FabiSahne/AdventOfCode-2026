@@ -24,20 +24,20 @@ Result: 1234
 
 ## Timings[^2]
 
-| Day | Part 1  | Part 2  |
-|----:|:--------|:--------|
-| 01  | 12.5 μs | 38.9 μs |
-| 02  | 5.90 μs | 5.70 μs |
-| 03  | 82.7 μs | 3.01 ms |
-| 04  | 184 μs  | 1.08 ms |
-| 05  | 62.1 μs | 257 μs  |
-| 06  |         |         |
-| 07  |         |         |
-| 08  |         |         |
-| 09  |         |         |
-| 10  |         |         |
-| 11  |         |         |
-| 12  |         |         |
+| Day | Part 1  | Part 2      |
+|----:|:--------|:------------|
+| 01  | 12.5 μs | 38.9 μs     |
+| 02  | 5.90 μs | 5.70 μs     |
+| 03  | 82.7 μs | 3.01 ms     |
+| 04  | 184 μs  | 1.08 ms     |
+| 05  | 62.1 μs | 257 μs      |
+| 06  | 130 μs  | 5.99 ms[^3] |
+| 07  |         |             |
+| 08  |         |             |
+| 09  |         |             |
+| 10  |         |             |
+| 11  |         |             |
+| 12  |         |             |
 
 ## Details
 
@@ -51,3 +51,4 @@ Result: 1234
 
 [^1]: Zig 0.17
 [^2]: Measurements are currently not all run on a single machine or averaged across multiple runs and are meant only for illustration purposes.
+[^3]: Solution made not by myself
